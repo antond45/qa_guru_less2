@@ -1,18 +1,23 @@
+import com.codeborne.selenide.Configuration;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static com.codeborne.selenide.Condition.*;
+import static com.codeborne.selenide.Selectors.byText;
+import static com.codeborne.selenide.Selenide.*;
+
 public class PracticeFormTest {
 
     @BeforeAll
     static void beforeAll() {
-        Configuration.browserSize = "1920x1080";
+        Configuration.browserSize = "2020x1080";
         Configuration.baseUrl = "https://demoqa.com";
         Configuration.pageLoadStrategy = "eager";
     }
 
-
+    @Test
     void practiceFormTest() {
         open("/automation-practice-form");
-
-        executeJavaScript("$('#fixedban').remove()");
-        executeJavaScript("$('footer').remove()");
 
         //name-email
         $("#firstName").setValue("Anton");
@@ -38,6 +43,7 @@ public class PracticeFormTest {
 
 
         //Picture
+        $("#submit").scrollIntoView(true);
         $("#uploadPicture").uploadFromClasspath("Screenshot_1.png");
 
         //Address
@@ -48,7 +54,8 @@ public class PracticeFormTest {
         $("#stateCity-wrapper").$(byText("Agra")).click();
 
 
-        $("#submit").click();
+        $("#submit").scrollIntoView(true);
+        executeJavaScript("arguments[0].click();", $("#submit"));
 
         //form-reg
         $(".table-responsive")
@@ -62,5 +69,58 @@ public class PracticeFormTest {
                 .shouldHave(text("Screenshot_1.png"))
                 .shouldHave(text("1234"))
                 .shouldHave(text("Uttar Pradesh Agra"));
+    }
+
+    @Test
+    void onlyRequiredFieldsFillTest() {
+        open("/automation-practice-form");
+
+        $("#firstName").setValue("Anton");
+        $("#lastName").setValue("Test");
+        $("#genterWrapper").$(byText("Male")).click();
+        $("#userNumber").setValue("89175555758");
+        $("#dateOfBirthInput").click();
+        $(".react-datepicker__month-select").selectOption("February");
+        $(".react-datepicker__year-select").selectOption("1997");
+        $(".react-datepicker__month").$(byText("14")).click();
+        $("#submit").scrollIntoView(true);
+        executeJavaScript("arguments[0].click();", $("#submit"));
+
+        $(".table-responsive")
+                .shouldHave(text("Anton Test"))
+                .shouldHave(text("Male"))
+                .shouldHave(text("8917555575"))
+                .shouldHave(text("14 February,1997"));
+    }
+
+    @Test
+    void firstNameValidationTest() {
+
+        open("/automation-practice-form");
+
+        $("#submit").scrollIntoView(true);
+        executeJavaScript("arguments[0].click();", $("#submit"));
+
+        $("#firstName").shouldHave(cssValue("border-color", "rgb(220, 53, 69)"));
+    }
+
+    @Test
+    void lastNameValidationTest() {
+        open("/automation-practice-form");
+
+        $("#submit").scrollIntoView(true);
+        executeJavaScript("arguments[0].click();", $("#submit"));
+
+        $("#lastName").shouldHave(cssValue("border-color", "rgb(220, 53, 69)"));
+    }
+
+    @Test
+    void userNumberValidationTest() {
+        open("/automation-practice-form");
+
+        $("#submit").scrollIntoView(true);
+        executeJavaScript("arguments[0].click();", $("#submit"));
+
+        $("#userNumber").shouldHave(cssValue("border-color", "rgb(220, 53, 69)"));
     }
 }
